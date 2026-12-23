@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>その返信、送る前に。（中学生向け・18歳以上向け）</title>
+<meta name="claude:search" content="SNSでの誹謗中傷を疑似体験できるWebアプリの試作。こわい表現をひかえめにした中学生向けの話と、リアルで強い表現がある18歳以上向けの話（大学生のDMの陰口がさらされ、名前を入れるとその名前で本名・内定先・実家まで特定され、友達から「これお前？」とスクショが届き、おどしのメッセージが届き、半年後も名前で検索すると出てくる）の2つ。通知の音とバイブ、イラストのアイコンつき。最後に3つの立場からのふり返りと相談先が出る。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#1d1b26;--ink:#1b1a22;--sub:#6b6774;--line:#e6e1da;--paper:#f6f4f0;--brand:#ff5a3c;--me:#c9402a;--red:#e0262b;--night:#111017;--nink:#f2efe9}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",sans-serif;display:grid;place-items:center;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #3d6fe0;outline-offset:2px}
+a{color:inherit}
+
+/* スマホの枠 */
+.phone{position:relative;width:100vw;height:100dvh;background:var(--paper);display:flex;flex-direction:column;overflow:hidden;transition:background .4s,color .4s}
+@media(min-width:520px){.phone{width:390px;height:min(844px,calc(100dvh - 40px));border:10px solid #050408;border-radius:48px}}
+.phone[data-mode=light]{background:#fff}
+.phone[data-mode=dark]{background:var(--night);color:var(--nink)}
+.phone[data-mode=brand]{background:var(--brand)}
+.status{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 6px 26px;font-size:14px;font-weight:800;flex:none;min-height:50px}
+#quit{font-size:13px;font-weight:800;border:1.5px solid currentColor;background:transparent;border-radius:999px;padding:0 16px;min-height:34px}
+main{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+
+/* 最初の画面 */
+.title{flex:1;display:flex;flex-direction:column;overflow-y:auto}
+.hero{background:var(--brand);padding:14px 24px 28px}
+.bubbles{display:flex;flex-direction:column;gap:8px;margin-bottom:26px}
+.bubbles span{max-width:80%;padding:9px 15px;border-radius:20px;font-size:15px;font-weight:700;background:#fff;align-self:flex-start;border-bottom-left-radius:6px}
+.bubbles .r{align-self:flex-end;background:var(--ink);border-radius:20px;border-bottom-right-radius:6px;display:flex;gap:5px;padding:15px 18px}
+.bubbles .r i,.typing i{width:7px;height:7px;border-radius:50%;background:#b4b0ba;animation:blink 1s infinite}
+.bubbles .r i:nth-child(2),.typing i:nth-child(2){animation-delay:.15s}
+.bubbles .r i:nth-child(3),.typing i:nth-child(3){animation-delay:.3s}
+h1{font-size:46px;line-height:1.08;font-weight:800;margin:0}
+.lead{margin:14px 0 0;font-weight:700}
+.rest{flex:1;background:var(--paper);padding:22px 20px 20px;display:flex;flex-direction:column;gap:12px}
+.label{font-weight:800;margin:0}
+.ages{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.age{min-height:64px;border-radius:16px;border:2px solid var(--line);background:transparent;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3;color:#a29eaa}
+.age small{font-size:12px;font-weight:700}
+.age:disabled{cursor:default}
+.age.go{background:var(--ink);border-color:var(--ink);color:#fff}
+.note{font-size:13px;color:var(--sub);margin:4px 0 0}
+.tiny{font-size:12px;color:var(--sub);margin:auto 0 0}
+
+/* DM */
+.chat{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.apphead,.snshead{display:flex;align-items:center;gap:10px;padding:6px 16px 10px;border-bottom:1px solid var(--line);background:#fff;flex:none}
+.apphead b{display:block;line-height:1.25}
+.apphead small{font-size:12px;color:var(--sub)}
+.back{font-size:30px;line-height:1;color:var(--sub)}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px}
+.av.sm{width:32px;height:32px;font-size:13px}
+.log{flex:1;overflow-y:auto;background:var(--paper);padding:16px 12px;display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;align-items:flex-end;gap:8px;animation:pop .25s ease-out}
+.msg.r{justify-content:flex-end}
+.bub{margin:0;max-width:74%;padding:9px 14px;border-radius:20px;background:#fff;font-size:15px;line-height:1.5;border:1px solid var(--line)}
+.msg.l .bub{border-bottom-left-radius:6px}
+.msg.r .bub{background:var(--me);color:#fff;border-color:var(--me);border-bottom-right-radius:6px}
+.typing .bub{display:flex;gap:4px;padding:15px 14px}
+.sticker{width:104px;height:104px}
+.choices{flex:none;background:#fff;border-top:1px solid var(--line)}
+.choices:not(:empty){padding:12px 14px 18px}
+.ask{margin:0 0 4px;font-size:13px;font-weight:800;color:var(--sub);text-align:center}
+.choice{display:block;width:100%;min-height:50px;margin-top:8px;padding:10px 18px;border-radius:25px;border:2px solid var(--ink);background:#fff;font-weight:700;font-size:15px;text-align:left;animation:pop .25s ease-out}
+.choice:hover{background:var(--paper)}
+
+/* ミオの投稿のカード */
+.pcard{width:74%;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:14px}
+.pcard .ph{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.pcard .ph small{color:var(--sub);font-size:12px}
+.pimg{display:block;width:100%;height:auto}
+.pcard p{margin:8px 12px 2px}
+.likes{display:block;margin:0 12px 10px;color:var(--sub);font-size:13px}
+
+/* 黒い画面・気持ちの場面 */
+.black{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:24px;text-align:center}
+.black p{margin:0;font-size:21px;font-weight:700}
+.feel{align-items:flex-start;text-align:left;padding:32px}
+.feel p{font-size:19px;line-height:1.7;margin-bottom:14px}
+.feel p:nth-of-type(4){color:#ff9a85}
+.feel .btn{margin-top:18px;align-self:stretch}
+.fade{animation:fade 1s ease-out both}
+
+/* ボタン */
+.btn{min-height:50px;padding:0 24px;border-radius:25px;border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:800;font-size:16px}
+.btn.light{background:#fff;border-color:#fff;color:var(--ink)}
+.btn.line{background:transparent;color:inherit}
+
+/* ロック画面 */
+.lock{flex:1;padding:20px 14px 28px;display:flex;flex-direction:column;align-items:center}
+.ltime{font-size:76px;font-weight:800;line-height:1;margin:28px 0 6px}
+.ldate{margin:0 0 30px;font-weight:700;opacity:.8}
+.nlist{width:100%;display:flex;flex-direction:column;gap:8px}
+.notif{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:12px;border:none;border-radius:18px;background:#2b2934;color:var(--nink);font-size:14px;line-height:1.5;animation:drop .35s ease-out}
+.notif b{display:block;font-size:12px;opacity:.7}
+.nicon{flex:none;width:36px;height:36px;border-radius:10px;background:var(--brand);color:var(--ink);display:grid;place-items:center;font-weight:800}
+.hint{margin:auto 0 0;font-size:14px;animation:blink 1.6s infinite}
+
+/* SNS */
+.sns{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#fff}
+.snshead{justify-content:space-between}
+.logo{font-size:24px;font-weight:800;color:var(--brand)}
+.bell{position:relative;display:grid;width:30px;height:30px;place-items:center}
+.badge{position:absolute;top:-6px;right:-12px;min-width:24px;height:20px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.badge[hidden]{display:none}
+.feed{flex:1;overflow-y:auto}
+.post{padding:14px 16px;border-bottom:1px solid var(--line)}
+.post .ph{display:flex;gap:10px;align-items:center}
+.post .ph b{display:block;line-height:1.25}
+.post .ph small{color:var(--sub);font-size:12px}
+.ptext{margin:10px 0;font-size:16px}
+.shot{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 10px 14px;display:flex;flex-direction:column;gap:10px}
+.shotbar{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:800;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.shot .bub{font-size:14px}
+.shot .msg{animation:none}
+.mark{outline:3px solid var(--red);outline-offset:5px}
+.counts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:var(--sub)}
+.counts b{color:var(--ink);font-variant-numeric:tabular-nums}
+.cm{display:flex;gap:10px;align-items:flex-start;padding:10px 16px;border-bottom:1px solid var(--line);animation:pop .25s ease-out}
+.cm b{font-size:13px;color:var(--sub)}
+.cm p{margin:0;font-size:15px}
+.more{padding:12px 16px;color:var(--sub);font-size:14px;margin:0}
+.next{padding:16px;display:flex;flex-direction:column;gap:10px}
+.next:empty{display:none}
+
+/* 知らない人からのメッセージ */
+.irow{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);animation:pop .25s ease-out}
+.irow b{font-size:14px}
+.irow p{margin:0;font-size:15px}
+.irow.friend{background:#fff1ec}
+.ilabel{margin:0;padding:16px 16px 6px;font-size:13px;font-weight:800;color:var(--sub)}
+
+/* 何も起きなかったとき */
+.calm{flex:1;overflow-y:auto;background:var(--paper);padding:20px 16px;display:flex;flex-direction:column;gap:14px;animation:fade .8s ease-out}
+.calm h2{font-size:30px;line-height:1.2;margin:0}
+.calm .sub{margin:-6px 0 4px;font-weight:700}
+.calm .pcard{width:100%}
+.cms{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.cms .cm:last-child{border-bottom:none}
+.calm .next{padding:4px 0 8px}
+
+/* ふり返り */
+.explain{flex:1;overflow-y:auto;background:var(--paper)}
+.xhead{background:var(--ink);color:#fff;padding:22px 20px 24px}
+.xhead h2{font-size:32px;margin:0 0 8px;line-height:1.15}
+.xhead p{margin:0;font-weight:700}
+.xbody{padding:8px 16px 8px;display:flex;flex-direction:column;gap:10px}
+.xbody h3{font-size:18px;margin:16px 0 0}
+.role,.fact{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.role b{display:block;color:var(--me);font-size:14px}
+.role p,.fact p{margin:4px 0 0}
+.facts{display:grid;gap:10px}
+.fact b{font-size:36px;line-height:1.1;color:var(--me);font-weight:800}
+.checks,.help{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.checks li{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;font-weight:700}
+.help li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.help b,.help span{display:block}
+.help span{font-size:15px}
+.src{font-size:12px;color:var(--sub);margin:8px 0 0}
+.explain .next{padding:8px 0 20px}
+
+/* 「やめる」の確認 */
+#dialog{position:absolute;inset:0;background:rgba(10,9,14,.62);display:grid;place-items:center;padding:24px;z-index:5}
+#dialog[hidden]{display:none}
+.dbox{background:#fff;color:var(--ink);border-radius:20px;padding:22px 20px;width:100%;display:flex;flex-direction:column;gap:10px}
+.dbox p{margin:0}
+
+/* 遊ぶ話の選択（2つを縦にならべる） */
+.ages{grid-template-columns:minmax(0,1fr)}
+.age.go{min-height:72px;font-size:18px}
+.age.go small{font-size:13px;font-weight:700;opacity:.8;margin-top:2px}
+.sound{align-self:flex-start;min-height:40px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:#fff;font-size:14px;font-weight:800}
+.sound[aria-pressed=false]{background:transparent;color:var(--sub);border-color:var(--line)}
+
+/* イラストのアイコン・灰色の人型 */
+img.av{display:block;object-fit:cover;background:#ece9ef}
+.av.blank{overflow:hidden}
+.av.blank svg{display:block;width:100%;height:100%}
+
+/* 電話の着信の画面 */
+.call{flex:1;display:flex;flex-direction:column;align-items:center;padding:36px 24px 34px;text-align:center;background:var(--night);animation:fade .4s ease-out}
+.ctag{margin:0;font-size:15px;font-weight:700;opacity:.8}
+.cname{margin:6px 0 2px;font-size:34px;font-weight:800;line-height:1.2}
+.csub{margin:0;min-height:1.6em;font-size:16px;opacity:.75}
+.cpic{width:112px;height:112px;border-radius:50%;overflow:hidden;margin:30px 0 22px;flex:none}
+.cpic svg{display:block;width:100%;height:100%}
+.ringing .cpic{animation:ringpulse 1.2s ease-out infinite}
+.clines{display:flex;flex-direction:column;gap:8px;font-size:17px;font-weight:700;line-height:1.6}
+.clines p{margin:0}
+.cbtns{margin-top:auto;display:flex;justify-content:space-around;width:100%}
+.cb{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.cbtn{width:76px;height:76px;border-radius:50%;border:none;display:grid;place-items:center}
+.cbtn.no{background:#e0262b}
+.cbtn.no svg{transform:rotate(135deg)}
+.cbtn.yes{background:#2fae63}
+.clogview{align-items:stretch;text-align:left}
+.clogview .ctag{font-size:24px;font-weight:800;opacity:1;margin-bottom:10px}
+.clog{display:flex;flex-direction:column}
+.crow{display:flex;justify-content:space-between;align-items:center;padding:14px 4px;border-bottom:1px solid #2f2d38;font-size:16px}
+.crow.miss b{color:#ff6b5e}
+.crow span{font-size:14px;opacity:.7}
+.clogview .next{margin-top:auto;padding:16px 0 0}
+@keyframes ringpulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 26px rgba(255,255,255,0)}}
+
+/* 友達が送ってくる「さらされた投稿」の画像 */
+.scard{width:76%;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:12px}
+.scard .ph{display:flex;align-items:center;gap:6px;padding:8px 10px 0}
+.scard .ph b{font-size:12px}
+.scard .av.sm{width:22px;height:22px;font-size:10px}
+.scard .stext{margin:6px 10px;font-size:12px;line-height:1.45}
+.scard .shot{margin:0 8px;padding:8px;gap:6px;border-radius:10px}
+.scard .shotbar{font-size:11px;padding-bottom:6px;gap:6px}
+.scard .shot .bub{font-size:11px;padding:5px 9px;max-width:80%}
+.scard .mark{outline-width:2px;outline-offset:3px}
+.scard .scount{margin:6px 10px 8px;color:var(--sub);font-size:11px}
+
+/* はじめる前の注意 */
+.warn{flex:1;overflow-y:auto;padding:24px 24px 20px;display:flex;flex-direction:column;gap:12px;animation:fade .8s ease-out}
+.wtag{margin:0;align-self:flex-start;font-size:13px;font-weight:800;padding:4px 12px;border-radius:999px;background:var(--brand);color:var(--ink)}
+.warn h2{font-size:30px;line-height:1.2;margin:4px 0 4px}
+.warn p{margin:0;font-size:16px;line-height:1.75}
+.warn .next{padding:16px 0 0;margin-top:auto}
+
+/* 名前を入れてもらう画面 */
+.nlabel{margin-top:10px;font-size:14px;font-weight:800;opacity:.85}
+.ninput{width:100%;min-height:56px;border-radius:14px;border:2px solid #f2efe9;background:#1f1d27;color:#fff;font:inherit;font-size:18px;font-weight:700;padding:0 16px}
+.ninput::placeholder{color:#8a8794}
+.ninput:focus{outline:3px solid var(--brand);outline-offset:2px}
+
+/* 検索の画面 */
+.sbox{margin:14px 16px 6px;padding:10px 16px;border-radius:999px;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;gap:8px;font-weight:700}
+.nm{display:inline-block;padding:0 7px;border-radius:6px;background:#ffe1d9;color:var(--me);font-weight:800}
+.suggest{list-style:none;margin:0;padding:0 16px}
+.suggest li{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);font-size:15px;animation:pop .25s ease-out}
+.shead{margin:18px 16px 2px;font-size:13px;font-weight:800;color:var(--sub)}
+.res{margin:0 16px;padding:12px 0;border-bottom:1px solid var(--line);animation:pop .25s ease-out}
+.res small{display:block;font-size:12px;color:#2f8f6f}
+.res b{display:block;color:#3446a8;font-size:15px;line-height:1.5}
+.res p{margin:2px 0 0;font-size:13px;color:var(--sub)}
+.snote{padding:14px 20px 0}
+.snote p{margin:0 0 8px;font-size:17px;font-weight:700;line-height:1.6;animation:fade 1s ease-out both}
+.snote p.last{color:var(--me)}
+
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes drop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="phone" data-mode="brand">
+  <div class="status"><span>21:14</span><button id="quit" hidden>やめる</button></div>
+  <main id="screen"></main>
+  <div id="dialog" hidden>
+    <div class="dbox" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+      <p id="dTitle"><b>ここでやめても大丈夫です。</b></p>
+      <p>これは作り話です。いやな気持ちが続くときは、身近な人や、ふり返りの画面にある相談先に話してみてください。</p>
+      <button class="btn" id="dQuit">はじめにもどる</button>
+      <button class="btn line" id="dBack">つづける</button>
+    </div>
+  </div>
+</div>
+<script src="scenario.js"></script>
+<script src="scenario_18.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
